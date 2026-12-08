@@ -83,17 +83,79 @@ def build(repo_url: str, out_path: Path) -> None:
         "用批量梯度下降（学习率 0.10，500 步）；同时用正规方程闭式解做数值对照。"
         "评估看 RMSE、MAE、R²，并补充留一交叉验证，避免 6 条测试集的偶然性。",
     )
+    add_heading(doc, "三、核心代码", level=1)
+    add_body(
+        doc,
+        "完整实现见仓库 `src/linear_regression.py`，这里保留主模型最关键的三个部分。"
+        "训练时先对面积标准化、对价格除以 100，否则固定学习率很难同时让斜率和截距稳定。",
+    )
+    p = add_body(doc, "（1）批量梯度下降", indent=False)
+    p.paragraph_format.keep_with_next = True
     add_code(
         doc,
-        """w = b = 0.0
-for _ in range(500):
-    error = w * z + b - y / 100
-    w -= 0.10 * (error * z).mean()
-    b -= 0.10 * error.mean()""",
-        caption="代码 1  梯度下降核心循环（z 为标准化后的面积）",
+        """def fit_gradient_descent(x, y, lr=0.10, epochs=500):
+    x_mean, x_std = x.mean(), x.std(ddof=0)
+    z = (x - x_mean) / x_std
+    target = y / 100.0
+    w = b = 0.0
+    for _ in range(epochs + 1):
+        error = w * z + b - target          # residual
+        w -= lr * (error * z).mean()        # gradient of 1/2 MSE
+        b -= lr * error.mean()
+    # convert back to original units
+    slope = 100.0 * w / x_std
+    intercept = 100.0 * (b - w * x_mean / x_std)
+    return slope, intercept""",
+        caption="代码 1  梯度下降与参数反变换",
+    )
+    add_body(
+        doc,
+        "反变换这一步很容易漏：如果直接把标准化空间的 w、b 当成原始参数，预测值会差一个数量级。",
     )
 
-    add_heading(doc, "三、实验结果", level=1)
+    p = add_body(doc, "（2）正规方程与指标", indent=False)
+    p.paragraph_format.keep_with_next = True
+    add_code(
+        doc,
+        """def fit_ols(x, y):
+    A = np.c_[x, np.ones_like(x)]
+    slope, intercept = np.linalg.lstsq(A, y, rcond=None)[0]
+    return slope, intercept
+
+def metrics(y, pred):
+    err = y - pred
+    return {
+        "RMSE": np.sqrt((err ** 2).mean()),
+        "MAE": np.abs(err).mean(),
+        "R2": 1 - (err ** 2).sum() / ((y - y.mean()) ** 2).sum(),
+    }""",
+        caption="代码 2  正规方程闭式解与 RMSE / MAE / R²",
+    )
+    add_body(
+        doc,
+        "正规方程不需要学习率，用来检验梯度下降是否收敛：500 步后两者在训练集上的最大预测差小于 `1e-4` 万元。",
+    )
+
+    p = add_body(doc, "（3）90% 预测区间", indent=False)
+    p.paragraph_format.keep_with_next = True
+    add_code(
+        doc,
+        """def prediction_interval(x, y, w, b, x0, t=1.721):
+    pred = w * x0 + b
+    resid = y - (w * x + b)
+    s = np.sqrt((resid ** 2).sum() / (len(x) - 2))
+    se = s * np.sqrt(1 + 1 / len(x)
+                    + (x0 - x.mean()) ** 2 / ((x - x.mean()) ** 2).sum())
+    return pred - t * se, pred + t * se""",
+        caption="代码 3  新样本的预测区间（n=23，df=21，90% 双侧 t=1.721）",
+    )
+    add_body(
+        doc,
+        "公式里 `1 +` 这一项表示新样本自身的随机波动，不能省。它让 96 ㎡ 的区间达到约 ±24.8 万元，"
+        "比只报一个点估计更诚实。",
+    )
+
+    add_heading(doc, "四、实验结果", level=1)
     add_table(
         doc,
         ["数据", "n", "RMSE / 万元", "MAE / 万元", "R²"],
@@ -132,7 +194,7 @@ for _ in range(500):
         "图 2  诊断页：损失曲线、残差图与训练/测试/LOOCV 指标",
     )
 
-    add_heading(doc, "四、总结与心得", level=1)
+    add_heading(doc, "五、总结与心得", level=1)
     add_body(
         doc,
         "这次实验最大的收获不是记住公式，而是把“数据清洗—模型—训练—评估—误差分析”串了起来。"
@@ -148,7 +210,7 @@ for _ in range(500):
         "所以 AI 适合当陪练，数字还是要回到代码和图表复核。",
     )
 
-    add_heading(doc, "五、仓库与运行", level=1)
+    add_heading(doc, "六、仓库与运行", level=1)
     p = doc.add_paragraph()
     p.paragraph_format.line_spacing = 1.5
     r = p.add_run("GitHub：")

@@ -234,6 +234,9 @@ def add_table(doc, headers, rows, widths, caption=None, highlight=None, font_siz
         cell.width = Cm(widths[i])
         set_cell(cell, header, size=font_size, bold=True, color=RGBColor(0xFF, 0xFF, 0xFF))
         shade(cell, "14211D")
+    for cell in table.rows[0].cells:
+        for paragraph in cell.paragraphs:
+            paragraph.paragraph_format.keep_with_next = True
     # 表头重复
     tr_pr = table.rows[0]._tr.get_or_add_trPr()
     tbl_header = OxmlElement("w:tblHeader")
@@ -256,6 +259,10 @@ def add_table(doc, headers, rows, widths, caption=None, highlight=None, font_siz
                 shade(cell, "FBEEE9")
             elif row_index % 2 == 1:
                 shade(cell, "F8F4EB")
+        if row_index < len(rows) - 1:
+            for cell in cells:
+                for paragraph in cell.paragraphs:
+                    paragraph.paragraph_format.keep_with_next = True
     if caption:
         add_caption(doc, caption, before=4, after=9)
     return table
