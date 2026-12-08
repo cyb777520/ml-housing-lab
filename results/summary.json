@@ -1486,6 +1486,14 @@
     "t": 1.721,
     "df": 21
   },
+  "prediction_stats": {
+    "x_mean": 99.5304,
+    "sxx": 26612.7887,
+    "residual_std": 14.1049,
+    "df": 21,
+    "t": 1.721,
+    "n_train": 23
+  },
   "sensitivity": {
     "steps": [
       {

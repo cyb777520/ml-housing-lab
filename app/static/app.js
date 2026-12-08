@@ -3,7 +3,7 @@
  */
 
 const NS = "http://www.w3.org/2000/svg";
-const REPO_URL = "https://github.com/";
+const REPO_URL = "https://github.com/cyb777520/ml-housing-lab";
 const COLORS = {
   ink: "#14211d",
   muted: "#6d766e",
