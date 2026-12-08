@@ -1,18 +1,7 @@
-"""从零实现的一元线性回归：梯度下降、正规方程、评估与预测区间。
+"""一元线性回归的小实现。
 
-这个模块只依赖 NumPy，不调用 scikit-learn。它对应课程网站
-“线性回归 · 房价预测” playground 中的模型，但把参数、损失曲线、
-异常值影响和不确定性都显式地算了出来。
-
-约定
-----
-x : 房屋面积（平方米）
-y : 成交总价（万元）
-模型 : y_hat = slope * x + intercept
-
-为了让梯度下降稳定，训练时对 x 做标准化，并把 y 除以 100。
-损失使用 1/2 MSE，因此梯度里不会出现因子 2；这和课程网站的
-教学实现一致。
+x 是房屋面积，y 是成交总价。训练时先把 x 标准化、y 除以 100，
+不然梯度下降的学习率很难调。这个文件只用了 NumPy，没有调 sklearn。
 """
 
 from __future__ import annotations
@@ -24,7 +13,7 @@ from typing import Iterable, Sequence
 import numpy as np
 
 
-# 90% 与 95% 双侧 t 临界值（df = 1..30）。样本很小，不能直接拿 1.96 代替。
+# 90% 和 95% 的 t 临界值。样本只有二十多条，不能直接拿 1.96 代替。
 _T_CRIT = {
     0.90: {
         1: 6.314, 2: 2.920, 3: 2.353, 4: 2.132, 5: 2.015,
@@ -95,10 +84,10 @@ def fit_gradient_descent(
     learning_rate: float = 0.10,
     epochs: int = 500,
 ) -> LinearModel:
-    """用批量梯度下降拟合 y = slope*x + intercept。
+    """批量梯度下降。
 
-    x 先标准化，y 除以 100；损失是 1/2 MSE。返回的 loss_history
-    已换算成原始单位的 MSE（万元²），便于画图。
+    x 先标准化，y 除以 100；损失用 1/2 MSE。loss_history 已经换算成
+    原始单位的 MSE（万元²），方便直接画损失曲线。
     """
     x_arr, y_arr = _as_arrays(x, y)
     if learning_rate <= 0:
@@ -130,6 +119,7 @@ def fit_gradient_descent(
             losses.append(float("inf"))
             break
 
+    # 这里要换回原始单位。我一开始忘了反变换，预测值直接大了 100 倍。
     slope = 100.0 * w / x_std
     intercept = 100.0 * (b - w * x_mean / x_std)
     return LinearModel(
@@ -143,7 +133,7 @@ def fit_gradient_descent(
 
 
 def fit_ols(x: Iterable[float], y: Iterable[float]) -> LinearModel:
-    """最小二乘闭式解，作为梯度下降的数值参照。"""
+    """最小二乘的闭式解，主要拿来检查梯度下降有没有跑对。"""
     x_arr, y_arr = _as_arrays(x, y)
     design = np.column_stack([x_arr, np.ones_like(x_arr)])
     slope, intercept = np.linalg.lstsq(design, y_arr, rcond=None)[0]
@@ -193,10 +183,11 @@ def prediction_interval(
     x_new: float,
     confidence: float = 0.90,
 ) -> dict:
-    """新样本的预测区间（不是置信区间）。
+    """新样本的预测区间，不是参数的置信区间。
 
     PI = y_hat ± t * s * sqrt(1 + 1/n + (x0-xbar)^2 / Sxx)
-    其中 s 是训练残差的标准差，自由度为 n-2。
+    s 是训练残差的标准差，自由度 n-2。公式里的 1 + 不能省，它代表
+    新样本自己的随机波动。
     """
     x_arr = np.asarray(list(x_train), dtype=float)
     y_arr = np.asarray(list(y_train), dtype=float)

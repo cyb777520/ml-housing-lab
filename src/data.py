@@ -129,6 +129,7 @@ def prepare_split(
     all_rows = _valid_rows(rows, clean)
     train = [row for row in all_rows if row.split == "train"]
     test = [row for row in all_rows if row.split == "test"]
+    # 中位数只能用训练集算，不然测试集的信息会漏进来
     median = _median_area(train)
     x_train, y_train, train_kept = _arrays(train, impute, median)
     x_test, y_test, test_kept = _arrays(test, impute, median)
