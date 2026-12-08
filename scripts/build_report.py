@@ -114,7 +114,7 @@ def add_body(doc, value, indent=True, size=10.5, space_after=5, color=None, bold
             set_run(run, size=size, bold=True, color=color or INK)
         elif token.startswith("`") and token.endswith("`"):
             run = paragraph.add_run(token[1:-1])
-            set_run(run, size=size - 1, font=MONO_FONT, color=RGBColor(0xA5, 0x3D, 0x22))
+            set_run(run, size=size - 1, font=MONO_FONT, color=RGBColor(0x33, 0x33, 0x33))
         else:
             run = paragraph.add_run(token)
             set_run(run, size=size, bold=bold, color=color or INK)
@@ -133,7 +133,7 @@ def add_bullet(doc, value, size=10.2):
             set_run(run, size=size, bold=True, color=INK)
         elif token.startswith("`") and token.endswith("`"):
             run = paragraph.add_run(token[1:-1])
-            set_run(run, size=size - 1, font=MONO_FONT, color=RGBColor(0xA5, 0x3D, 0x22))
+            set_run(run, size=size - 1, font=MONO_FONT, color=RGBColor(0x33, 0x33, 0x33))
         else:
             run = paragraph.add_run(token)
             set_run(run, size=size, color=INK)
@@ -147,13 +147,12 @@ def add_heading(doc, text, level=1):
         paragraph.paragraph_format.space_before = Pt(18)
         paragraph.paragraph_format.space_after = Pt(9)
         for run in paragraph.runs:
-            set_run(run, size=16, bold=True, color=INK, font=HEAD_FONT)
-        para_border(paragraph, color="DF5531", size="10", sides=("bottom",))
+            set_run(run, size=15, bold=True, color=INK, font=HEAD_FONT)
     else:
-        paragraph.paragraph_format.space_before = Pt(12)
-        paragraph.paragraph_format.space_after = Pt(5)
+        paragraph.paragraph_format.space_before = Pt(10)
+        paragraph.paragraph_format.space_after = Pt(4)
         for run in paragraph.runs:
-            set_run(run, size=12.5, bold=True, color=TEAL, font=HEAD_FONT)
+            set_run(run, size=12, bold=True, color=RGBColor(0x33, 0x33, 0x33), font=HEAD_FONT)
     return paragraph
 
 
@@ -188,8 +187,8 @@ def add_code(doc, code, caption=None):
     paragraph.paragraph_format.space_after = Pt(4)
     paragraph.paragraph_format.left_indent = Cm(0.25)
     paragraph.paragraph_format.keep_together = True
-    shade(paragraph, "F4F0E7")
-    para_border(paragraph, color="1F7A6C", size="14", sides=("left",))
+    shade(paragraph, "F2F2F2")
+    para_border(paragraph, color="BFBFBF", size="4", sides=("top", "left", "bottom", "right"))
     lines = code.strip("\n").split("\n")
     for index, line in enumerate(lines):
         run = paragraph.add_run(line)
@@ -232,8 +231,8 @@ def add_table(doc, headers, rows, widths, caption=None, highlight=None, font_siz
     for i, header in enumerate(headers):
         cell = table.rows[0].cells[i]
         cell.width = Cm(widths[i])
-        set_cell(cell, header, size=font_size, bold=True, color=RGBColor(0xFF, 0xFF, 0xFF))
-        shade(cell, "14211D")
+        set_cell(cell, header, size=font_size, bold=True, color=INK)
+        shade(cell, "E7E6E6")
     for cell in table.rows[0].cells:
         for paragraph in cell.paragraphs:
             paragraph.paragraph_format.keep_with_next = True
@@ -256,9 +255,9 @@ def add_table(doc, headers, rows, widths, caption=None, highlight=None, font_siz
                 align=WD_ALIGN_PARAGRAPH.LEFT if i == 0 else WD_ALIGN_PARAGRAPH.CENTER,
             )
             if highlight and row_index in highlight:
-                shade(cell, "FBEEE9")
+                shade(cell, "EDEDED")
             elif row_index % 2 == 1:
-                shade(cell, "F8F4EB")
+                shade(cell, "F7F7F7")
         if row_index < len(rows) - 1:
             for cell in cells:
                 for paragraph in cell.paragraphs:

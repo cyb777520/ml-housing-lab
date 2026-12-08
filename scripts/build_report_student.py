@@ -13,14 +13,12 @@ from build_report import (  # noqa: E402
     HEAD_FONT,
     INK,
     MUTED,
-    TEAL,
     add_body,
     add_code,
     add_figure,
     add_heading,
     add_hyperlink,
     add_table,
-    para_border,
     set_run,
     setup_document,
 )
@@ -33,25 +31,31 @@ def build(repo_url: str, out_path: Path) -> None:
     doc.sections[0].different_first_page_header_footer = False
 
     p = doc.add_paragraph()
-    p.paragraph_format.space_before = Pt(2)
-    p.paragraph_format.space_after = Pt(2)
-    r = p.add_run("人工智能导论 · 第 5 章实验四")
-    set_run(r, size=10, bold=True, color=TEAL, font=HEAD_FONT)
-
-    p = doc.add_paragraph()
-    p.paragraph_format.space_before = Pt(2)
-    p.paragraph_format.space_after = Pt(2)
-    r = p.add_run("用线性回归估二手房价格")
-    set_run(r, size=24, bold=True, color=INK, font=HEAD_FONT)
-
-    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(8)
     p.paragraph_format.space_after = Pt(4)
+    r = p.add_run("人工智能导论 · 第 5 章实验四")
+    set_run(r, size=10.5, color=MUTED)
+
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(2)
+    p.paragraph_format.space_after = Pt(6)
+    r = p.add_run("用线性回归估二手房价格")
+    set_run(r, size=22, bold=True, color=INK, font=HEAD_FONT)
+
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_after = Pt(2)
     r = p.add_run("陈妍冰　·　2026 年 12 月　·　学号：____________")
-    set_run(r, size=9.5, color=MUTED)
-    r = p.add_run("　　GitHub：")
+    set_run(r, size=10, color=MUTED)
+
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_after = Pt(10)
+    r = p.add_run("GitHub：")
     set_run(r, size=9.5, color=MUTED)
     add_hyperlink(p, repo_url, repo_url, size=9.5)
-    para_border(p, color="DF5531", size="8", sides=("bottom",))
 
     add_heading(doc, "一、这次实验做了什么", level=1)
     add_body(
