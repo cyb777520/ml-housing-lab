@@ -11,8 +11,6 @@ from pathlib import Path
 
 from .analysis import analyze, comparison
 from .data import load_houses
-from .linear_regression import fit_gradient_descent, fit_ols, metrics
-from .data import prepare_split
 
 ROOT = Path(__file__).resolve().parent.parent
 

@@ -208,9 +208,10 @@ def analyze(clean: bool = True, impute: str = "median", area: float = DEFAULT_AR
         raise ValueError("面积需要在 30 到 170 平方米之间")
     base = dict(_base_analysis(clean, impute))
     prep = prepare_split(load_houses(), clean=clean, impute=impute)
-    pi = prediction_interval(base_model := fit_gradient_descent(
+    model = fit_gradient_descent(
         prep.x_train, prep.y_train, learning_rate=DEFAULT_LR, epochs=DEFAULT_EPOCHS
-    ), prep.x_train, prep.y_train, area)
+    )
+    pi = prediction_interval(model, prep.x_train, prep.y_train, area)
     base["prediction"] = {
         "area": area,
         "estimate": _r(pi["estimate"], 2),

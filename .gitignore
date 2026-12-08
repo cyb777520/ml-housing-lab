@@ -5,3 +5,8 @@ venv/
 .DS_Store
 Thumbs.db
 *.log
+# 中间版本，最终交付为 实验报告_终稿.*
+docs/实验报告.docx
+docs/实验报告.pdf
+docs/实验报告_v2.docx
+docs/实验报告_v2.pdf
